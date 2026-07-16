@@ -18,7 +18,11 @@ if [ -n "${UV_TORCH_INDEX:-}" ]; then
   echo "using torch index ${UV_TORCH_INDEX}"
   sed -i "s#/whl/cu[0-9]\+#/whl/${UV_TORCH_INDEX}#" pyproject.toml
 fi
-uv sync
+# Pin a standard (GIL-enabled) CPython 3.12 with prebuilt wheels. Do NOT inherit a
+# free-threaded conda python (e.g. 3.13t): it has no manylinux wheels for
+# scipy/scikit-learn, forcing source builds that fail without system OpenBLAS.
+uv python install 3.12
+uv sync --python 3.12
 
 # 3. Load ANTHROPIC_API_KEY from .env if present (describe.py also reads it directly).
 [ -f .env ] && set -a && . ./.env && set +a
